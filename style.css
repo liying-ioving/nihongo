@@ -108,3 +108,26 @@ h2{font-family:var(--serif);font-weight:500;font-size:20px;margin:22px 0 10px}
 .item .em img.th{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;margin:0 auto}
 .item .em{width:44px}
 .opt .e img.th{width:70px;height:70px;border-radius:12px;object-fit:cover;display:block}
+/* факт и пример */
+.extras{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:360px}
+.row2{display:flex;gap:8px;justify-content:center}
+.assocbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.exbox{background:var(--teal-soft);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.exjp{font-size:22px;line-height:1.3}
+.exru{font-size:15px;color:var(--ink2)}
+.exbox .speak{width:34px;height:34px;font-size:15px;margin-top:4px;background:var(--card)}
+.rohint{font-size:13px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;padding:2px 6px}
+/* упражнения */
+.pic.small{width:120px;height:120px;font-size:68px;border-radius:22px}
+.pic.small img{border-radius:22px}
+.verdict{font-weight:600;font-size:17px}
+.verdict.ok{color:var(--teal)} .verdict.mid{color:#8A6A25} .verdict.bad{color:var(--red)}
+.opts.n8 .opt{min-height:64px;padding:8px 6px}
+.opts.n8 .opt .e img.th{width:52px;height:52px}
+.opts.n8 .opt .j{font-size:19px}
+.built{min-height:62px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px;margin-top:8px;border-bottom:2px solid var(--line);width:100%;max-width:360px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.tile{min-width:56px;height:62px;padding:0 10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tile .jp{font-size:24px;line-height:1.1} .tile .r{font-size:11px;color:var(--teal)}
+.tile.in{background:var(--sakura-soft);border-color:var(--sakura)}
+.tile.ghost{border-style:dashed;background:transparent}
