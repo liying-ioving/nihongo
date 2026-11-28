@@ -1,13 +1,16 @@
 // Офлайн: всё приложение кэшируется на телефоне. При изменении файлов поднимать VERSION.
-const VERSION = "jp-v5";
+const VERSION = "jp-v6";
 const MEDIA = "jp-media";   // картинки и звук — отдельный кэш, не стирается при обновлении версии
 const FILES = ["./", "index.html", "style.css", "words.js", "images.js", "srs.js", "app.js", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
-try { importScripts("images.js"); } catch (e) { self.IMAGES = {}; }
+try { importScripts("images.js"); } catch (e) {}
+const IMAGE_LIST = () => (typeof IMAGES !== "undefined" ? Object.values(IMAGES) : []);
 // докачать все картинки заранее, чтобы без интернета были все; по одной, ошибки не мешают установке
 async function warmMedia() {
   const c = await caches.open(MEDIA);
-  for (const p of Object.values(self.IMAGES || {})) {
+  const want = new Set(IMAGE_LIST().map(p => new URL(p, self.registration.scope).href));
+  for (const req of await c.keys()) if (/\/img\//.test(req.url) && !want.has(req.url)) await c.delete(req);  // старые версии картинок
+  for (const p of IMAGE_LIST()) {
     if (!(await c.match(p))) { try { await c.add(p); } catch (e) {} }
   }
 }

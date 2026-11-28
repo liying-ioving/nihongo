@@ -449,4 +449,4 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 // ---------- старт ----------
 if (pid && profiles.find(p => p.id === pid)) loadProfile();
 render();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
