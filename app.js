@@ -116,6 +116,17 @@ function micInner() {
 }
 function paintMic() { const m = document.getElementById("mic"); if (m) m.innerHTML = micInner(); }
 
+// значок звука — храмовый колокольчик судзу на красно-белом шнуре (своё SVG)
+const BELL = `<svg class="bell" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M16 0.8v5" stroke="#B8432F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 1.2v4.4" stroke="#FFFDF8" stroke-width="3" stroke-dasharray="1.2 1.6"/>
+  <rect x="13.3" y="5.4" width="5.4" height="3.2" rx="1.2" fill="#8A6A25"/>
+  <circle cx="16" cy="18" r="10" fill="#D9B45A" stroke="#6E5420" stroke-width="1.4"/>
+  <path d="M8 15.2c2.6-1.5 13.4-1.5 16 0" fill="none" stroke="#6E5420" stroke-width="1.2"/>
+  <path d="M10.6 11.6a7.5 7.5 0 0 1 4.6-2.2" fill="none" stroke="#F6E3A8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M11.2 22h9.6" stroke="#3A2E12" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="11.2" cy="22" r="1.5" fill="#3A2E12"/><circle cx="20.8" cy="22" r="1.5" fill="#3A2E12"/>
+</svg>`;
 // ---------- помощники ----------
 const $app = document.getElementById("app");
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -399,7 +410,7 @@ VIEWS.topic = () => {
   <div class="list">${t.items.map(w => wordRow(w)).join("")}</div>${legend()}`;
 };
 function wordRow(w) {
-  return `<div class="item"><span class="em">${thumb(w)}</span><button class="w" data-act="show" data-arg="${w.key}" style="text-align:left"><div class="j">${w.jp}${isHard(w) ? ` <span class="hardtag">трудное</span>` : ""}</div>${roList() ? `<div class="r">${w.ro}</div>` : ""}<div class="t">${w.ru}</div></button><i class="dot s${stage(w)}"></i><button class="speak" data-act="say" data-arg="${w.key}">🔊</button></div>`;
+  return `<div class="item"><span class="em">${thumb(w)}</span><button class="w" data-act="show" data-arg="${w.key}" style="text-align:left"><div class="j">${w.jp}${isHard(w) ? ` <span class="hardtag">трудное</span>` : ""}</div>${roList() ? `<div class="r">${w.ro}</div>` : ""}<div class="t">${w.ru}</div></button><i class="dot s${stage(w)}"></i><button class="speak" data-act="say" data-arg="${w.key}">${BELL}</button></div>`;
 }
 
 // ----- урок: обзор → знакомство → проверка в несколько кругов -----
@@ -421,7 +432,7 @@ VIEWS.lesson = () => {
   const L = V;
   if (L.phase === "overview") return `
     <div class="top"><button class="iconbtn" data-act="go" data-arg="home">✕</button><div class="grow"><b>${lessonTitle(L)}</b><div class="small muted">${L.words.length} новых слов — сначала просто посмотри и послушай</div></div></div>
-    <div class="list" style="margin-top:10px">${L.words.map(w => `<div class="item"><span class="em">${thumb(w)}</span><div class="w"><div class="j">${w.jp}</div>${roList() ? `<div class="r">${w.ro}</div>` : ""}<div class="t">${w.ru}</div></div><button class="speak" data-act="say" data-arg="${w.key}">🔊</button></div>`).join("")}</div>
+    <div class="list" style="margin-top:10px">${L.words.map(w => `<div class="item"><span class="em">${thumb(w)}</span><div class="w"><div class="j">${w.jp}</div>${roList() ? `<div class="r">${w.ro}</div>` : ""}<div class="t">${w.ru}</div></div><button class="speak" data-act="say" data-arg="${w.key}">${BELL}</button></div>`).join("")}</div>
     <div class="bottom"><button class="btn red" data-act="lessonIntro">Начать</button></div>`;
   const total = L.words.length * (1 + (L.tasks ? L.tasks.length / L.words.length : S().lessonRounds));
   if (L.phase === "intro") {
@@ -429,12 +440,12 @@ VIEWS.lesson = () => {
     const head = exHead((L.i + (L.sub ? 0.5 : 0)) / total);
     if (!L.sub) return head + `
       <div class="ex"><div class="stagecard"><div class="prompt">Слово ${L.i + 1} из ${L.words.length} · послушай</div>
-        <div class="pic">${pic(w)}</div><button class="speak" style="width:64px;height:64px;font-size:26px;margin-top:10px" data-act="say" data-arg="${w.key}">🔊</button></div>
+        <div class="pic">${pic(w)}</div><button class="speak" style="width:64px;height:64px;font-size:26px;margin-top:10px" data-act="say" data-arg="${w.key}">${BELL}</button></div>
         <div class="bottom"><button class="btn" data-act="introReveal">Показать слово</button></div></div>`;
     return head + `
       <div class="ex"><div class="stagecard"><div class="pic small">${pic(w)}</div>
         <div class="bigjp">${w.jp}</div>${ro(w)}<div class="ru">${w.ru}</div>
-        <button class="speak" data-act="say" data-arg="${w.key}">🔊</button>
+        <button class="speak" data-act="say" data-arg="${w.key}">${BELL}</button>
         ${extraHTML(w)}${micHTML()}</div>
         <div class="bottom"><button class="btn red" data-act="introNext">${L.i + 1 < L.words.length ? "Дальше" : "К проверке"}</button></div></div>`;
   }
@@ -456,7 +467,7 @@ function extraHTML(w) {
   const b = (kind, t) => `<button class="assocbtn ${k === kind ? "on" : ""}" data-act="extra" data-arg="${w.key}|${kind}">${t}</button>`;
   let body = "";
   if (k === "fact") body = `<div class="assoc">✨ ${e[0]}</div>`;
-  if (k === "ex") body = `<div class="exbox"><div class="exjp jp">${e[1]}</div><div class="romaji">${e[2]}</div><div class="exru">${e[3]}</div><button class="speak" data-act="sayEx" data-arg="${w.key}">🔊</button></div>`;
+  if (k === "ex") body = `<div class="exbox"><div class="exjp jp">${e[1]}</div><div class="romaji">${e[2]}</div><div class="exru">${e[3]}</div><button class="speak" data-act="sayEx" data-arg="${w.key}">${BELL}</button></div>`;
   return `<div class="extras"><div class="row2">${b("fact", "✨ Факт")}${b("ex", "💬 Пример")}</div>${body}</div>`;
 }
 
@@ -465,8 +476,8 @@ function taskHTML(t) {
   if (!t.t0) t.t0 = now();
   if (t.type === "match") return matchHTML(t);
   const w = t.w;
-  const big = () => `<button class="speak" style="width:84px;height:84px;font-size:34px" data-act="say" data-arg="${w.key}">🔊</button>`;
-  const answerBlock = () => `<div class="bigjp">${w.jp}</div>${ro(w)}<div class="ru">${w.ru}</div>${extraHTML(w)}`;
+  const big = () => `<button class="speak" style="width:84px;height:84px;font-size:34px" data-act="say" data-arg="${w.key}">${BELL}</button>`;
+  const answerBlock = () => `<div class="bigjp">${w.jp}</div>${ro(w)}<div class="ru">${w.ru}</div><button class="speak" data-act="say" data-arg="${w.key}" aria-label="Послушать">${BELL}</button>${extraHTML(w)}`;
   const next = `<div class="bottom"><button class="btn ${t.g >= 3 ? "teal" : ""}" data-act="taskNext">Дальше</button></div>`;
   const verdict = () => t.g >= 4 ? `<div class="verdict ok">Верно и быстро ⚡</div>` : t.g === 3 ? `<div class="verdict ok">Верно!</div>`
     : t.g === 2 ? `<div class="verdict mid">${t.slow ? "Верно, но долго — повторим пораньше" : "Засчитано"}</div>` : `<div class="verdict bad">Правильный ответ:</div>`;
@@ -476,16 +487,16 @@ function taskHTML(t) {
     let top;
     if (t.type === "listen") top = `<div class="prompt">Что это значит?</div>${big()}`;
     if (t.type === "listenJp") top = `<div class="prompt">Как это пишется?</div>${big()}`;
-    if (t.type === "read") top = `<div class="prompt">Прочитай и выбери перевод</div><div class="bigjp">${w.jp}</div>${ro(w)}<button class="speak" style="margin-top:6px" data-act="say" data-arg="${w.key}" aria-label="Послушать">🔊</button>`;
+    if (t.type === "read") top = `<div class="prompt">Прочитай и выбери перевод</div><div class="bigjp">${w.jp}</div>${ro(w)}<button class="speak" style="margin-top:6px" data-act="say" data-arg="${w.key}" aria-label="Послушать">${BELL}</button>`;
     if (t.type === "ruJp") top = `<div class="prompt">Как это по-японски?</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>`;
-    if (t.type === "cloze") { const e = EX[w.key]; top = `<div class="prompt">Какое слово пропущено?</div><div class="exjp jp cloze">${e[1].replace(w.jp, `<span class="gap">＿＿</span>`)}</div><div class="exru">${e[3]}</div><button class="speak" style="margin-top:6px" data-act="sayEx" data-arg="${w.key}" aria-label="Послушать предложение">🔊</button>`; }
+    if (t.type === "cloze") { const e = EX[w.key]; top = `<div class="prompt">Какое слово пропущено?</div><div class="exjp jp cloze">${e[1].replace(w.jp, `<span class="gap">＿＿</span>`)}</div><div class="exru">${e[3]}</div><button class="speak" style="margin-top:6px" data-act="sayEx" data-arg="${w.key}" aria-label="Послушать предложение">${BELL}</button>`; }
     const showR = showRo(w);
     if (t.done && !t.auto) {
       // разбор ответа: ошибка — крупно красным, верный — крупно зелёным, остальные — мелко и бледно; ждём «Дальше»
       const wrong = t.picked && t.picked !== w.key ? BY[t.picked] : null;
       const bigCard = (o, cls, label) => `<div class="ans ${cls}"><div class="anslabel">${label}</div>
         <div class="ansrow"><span class="ansimg">${thumb(o)}</span><div class="answ"><div class="ansjp">${o.jp}</div><div class="romaji">${o.ro}</div><div class="ansru">${o.ru}</div></div>
-        <button class="speak" data-act="say" data-arg="${o.key}">🔊</button></div></div>`;
+        <button class="speak" data-act="say" data-arg="${o.key}">${BELL}</button></div></div>`;
       const rest = t.opts.filter(o => o.key !== w.key && o.key !== t.picked);
       return `<div class="ex"><div class="stagecard review">${verdict().replace("Правильный ответ:", "Ошибка")}${top.replace(/<div class="prompt">[^<]*<\/div>/, "")}</div>
         <div class="answers">${wrong ? bigCard(wrong, "bad", "Ты выбрал(а)") : ""}${bigCard(w, "ok", wrong ? "Верно" : "Верно!")}</div>
@@ -510,11 +521,11 @@ function taskHTML(t) {
     return `<div class="ex"><div class="stagecard"><div class="prompt">Собери слово из слогов</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>
       <div class="built">${t.built.length ? t.built.map(x => tile(x, "unbuild", "in")).join("") : `<span class="small muted">нажимай на слоги по порядку</span>`}</div></div>
       <div class="tiles">${t.tiles.map(x => used.has(x.id) ? `<span class="tile ghost"></span>` : tile(x, "tile")).join("")}</div>
-      <div class="bottom row"><button class="btn ghost" data-act="say" data-arg="${w.key}">🔊 Подсказка</button><button class="btn" data-act="buildCheck">Проверить</button></div></div>`;
+      <div class="bottom row"><button class="btn ghost" data-act="say" data-arg="${w.key}">${BELL} Подсказка</button><button class="btn" data-act="buildCheck">Проверить</button></div></div>`;
   }
 
   if (t.type === "type" || t.type === "dictation") {
-    if (t.done) return `<div class="ex"><div class="stagecard">${verdict()}<div class="pic small">${pic(w)}</div><div class="bigjp">${w.jp}</div><div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div>${extraHTML(w)}
+    if (t.done) return `<div class="ex"><div class="stagecard">${verdict()}<div class="pic small">${pic(w)}</div><div class="bigjp">${w.jp}</div><div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div><button class="speak" data-act="say" data-arg="${w.key}" aria-label="Послушать">${BELL}</button>${extraHTML(w)}
       ${t.g < 2 ? `<div class="small muted">Ты написал(а): ${t.input || "—"}</div>` : ""}</div>
       <div class="bottom stack">${t.g === 1 && t.input ? `<button class="btn ghost" data-act="typoOk">Я опечатался — засчитать</button>` : ""}<button class="btn ${t.g >= 3 ? "teal" : ""}" data-act="taskNext">Дальше</button></div></div>`;
     const q = t.type === "type" ? `<div class="prompt">Напиши по-японски латиницей</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>`
@@ -531,7 +542,7 @@ function taskHTML(t) {
   if (!t.revealed) return `<div class="ex"><div class="stagecard">${q}${t.type === "recall" ? micHTML() : ""}</div>
     <div class="bottom"><button class="btn" data-act="reveal">Показать ответ</button></div></div>`;
   return `<div class="ex"><div class="stagecard"><div class="pic small">${pic(w)}</div><div class="bigjp">${w.jp}</div><div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div>
-      <button class="speak" data-act="say" data-arg="${w.key}">🔊</button>${extraHTML(w)}${t.type === "recall" && MIC.url ? `<div class="mic"><button data-act="micPlay">▶︎ Я</button></div>` : ""}</div>
+      <button class="speak" data-act="say" data-arg="${w.key}">${BELL}</button>${extraHTML(w)}${t.type === "recall" && MIC.url ? `<div class="mic"><button data-act="micPlay">▶︎ Я</button></div>` : ""}</div>
     <div class="bottom"><div class="small muted center" style="margin-bottom:8px">Как вспомнилось?</div>
     <div class="grades g4"><button class="g1" data-act="grade" data-arg="1">Не вспомнил</button><button class="g2" data-act="grade" data-arg="2">С трудом</button><button class="g3" data-act="grade" data-arg="3">Хорошо</button><button class="g4b" data-act="grade" data-arg="4">Легко</button></div></div></div>`;
 }
@@ -731,7 +742,7 @@ VIEWS.show = () => { const w = BY[V.key], c = card(w); return `
   <div class="show"><button class="iconbtn" style="position:absolute;top:calc(10px + var(--safe-t));left:10px" data-act="back">✕</button>
     <div class="pic small">${pic(w)}</div>
     <div class="huge">${w.jp}</div>${w.kana !== w.jp ? `<div class="jp" style="font-size:22px;color:var(--ink2)">${w.kana}</div>` : ""}<div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div>
-    <button class="speak" style="width:64px;height:64px;font-size:26px" data-act="say" data-arg="${w.key}">🔊</button>${extraHTML(w)}
+    <button class="speak" style="width:64px;height:64px;font-size:26px" data-act="say" data-arg="${w.key}">${BELL}</button>${extraHTML(w)}
     <div class="small muted">${SRS.STAGES[stage(w)]}${c ? ` · повторений ${c.reps}, забывал(а) ${c.lapses}` : ""}</div></div>`; };
 
 // ----- прогресс -----
@@ -784,7 +795,7 @@ VIEWS.settings = () => {
   <div class="list">${sw("autoplay", "Автоозвучка слов", "слово звучит само, когда появляется")}${sw("sfx", "Звуки «верно / неверно»")}
     ${sw("mic", "Повторять вслух в микрофон", "можно выключить, если неудобно говорить")}
     ${num("rate", "Скорость голоса", [[0.6, "медленно"], [0.75, "спокойно"], [0.85, "обычно"], [1, "быстро"]])}
-    <div class="set"><label>Проверить голос</label><button class="speak" data-act="sayTest">🔊</button></div></div>
+    <div class="set"><label>Проверить голос</label><button class="speak" data-act="sayTest">${BELL}</button></div></div>
   <h2>Упражнения</h2>
   <div class="small muted" style="margin:-4px 2px 8px">Какие виды попадают в повторения и смешанную тренировку</div>
   <div class="list">${Object.entries(TYPES).map(([k, t]) => `<div class="set"><label>${t.ic} ${t.n}</label><button class="switch ${s.types[k] !== false ? "on" : ""}" data-act="toggleType" data-arg="${k}"></button></div>`).join("")}</div>
