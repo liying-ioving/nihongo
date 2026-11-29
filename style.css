@@ -275,8 +275,8 @@ html[data-theme=dark] .btn.ghost{background-color:var(--card)}
 .opt.mini{min-height:0;padding:6px 6px;gap:0} .opt.mini .j{font-size:16px} .opt.mini .small{font-size:12px}
 /* кнопка звука — колокольчик судзу */
 .speak{background:var(--card)!important;border:1px solid var(--fc);color:inherit}
-.speak .bell{width:76%;height:76%;display:block;transform-origin:50% 8%}
+.speak .bell{width:70%;height:70%;display:block;transform-origin:50% 8%}
 .speak:active .bell{animation:ring .5s ease}
-@keyframes ring{0%{transform:rotate(0)}25%{transform:rotate(14deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+@keyframes ring{0%{transform:scale(1)}40%{transform:scale(.86) rotate(-4deg)}100%{transform:scale(1)}}
 .btn .bell{width:20px;height:20px;display:inline-block;vertical-align:-4px;margin-right:4px}
 html[data-theme=dark] .speak{background:#2E2C28!important}

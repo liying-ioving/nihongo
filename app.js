@@ -116,17 +116,8 @@ function micInner() {
 }
 function paintMic() { const m = document.getElementById("mic"); if (m) m.innerHTML = micInner(); }
 
-// значок звука — храмовый колокольчик судзу на красно-белом шнуре (своё SVG)
-const BELL = `<svg class="bell" viewBox="0 0 32 32" aria-hidden="true">
-  <path d="M16 0.8v5" stroke="#B8432F" stroke-width="3" stroke-linecap="round"/>
-  <path d="M16 1.2v4.4" stroke="#FFFDF8" stroke-width="3" stroke-dasharray="1.2 1.6"/>
-  <rect x="13.3" y="5.4" width="5.4" height="3.2" rx="1.2" fill="#8A6A25"/>
-  <circle cx="16" cy="18" r="10" fill="#D9B45A" stroke="#6E5420" stroke-width="1.4"/>
-  <path d="M8 15.2c2.6-1.5 13.4-1.5 16 0" fill="none" stroke="#6E5420" stroke-width="1.2"/>
-  <path d="M10.6 11.6a7.5 7.5 0 0 1 4.6-2.2" fill="none" stroke="#F6E3A8" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M11.2 22h9.6" stroke="#3A2E12" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="11.2" cy="22" r="1.5" fill="#3A2E12"/><circle cx="20.8" cy="22" r="1.5" fill="#3A2E12"/>
-</svg>`;
+// значок звука — красная печать ханко с иероглифом 音 «звук» (выбрал пользователь)
+const BELL = `<svg class="bell" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="5" fill="#B8432F"/><rect x="8.5" y="8.5" width="31" height="31" rx="3" fill="none" stroke="#FFFDF8" stroke-width="1" opacity=".6"/><text x="24" y="33.5" text-anchor="middle" font-family="Hiragino Mincho ProN,Yu Mincho,Noto Serif JP,serif" font-size="25" fill="#FFFDF8">音</text></svg>`;
 // ---------- помощники ----------
 const $app = document.getElementById("app");
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -1,5 +1,6 @@
 // Создаётся art/build.py — руками не править. Написание слова -> акварель.
 const IMAGES = {
+"音": "img/w43ad15e7-7967fc.webp",
 "はい": "img/wc4836ea5-102aac.webp",
 "いいえ": "img/w5c7c39d0-ead3ca.webp",
 "ありがとう": "img/w8ceba444-ae8c79.webp",
