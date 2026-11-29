@@ -240,7 +240,7 @@ html[data-theme=dark] .btn.ghost{background-color:var(--card)}
 /* ===== заставка ===== */
 #splash{display:none;position:fixed;inset:0;z-index:100;background:#F2EAD8;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease;overflow:hidden}
 #splash.on{display:flex}
-#splash.out{opacity:0;pointer-events:none}
+#splash.out{opacity:0}
 #splash::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(255,236,214,.9),rgba(242,234,216,0) 60%)}
 .sp-scene{position:relative;width:min(100vw,520px);aspect-ratio:1/1.05}
 .sp-scene img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}

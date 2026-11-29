@@ -28,8 +28,8 @@
   if (off) { el.remove(); return; }
   el.classList.add("on");
   var hide = function () { if (!el.parentNode) return; el.classList.add("out"); setTimeout(function () { el.remove(); }, 750); };
-  el.addEventListener("click", hide);
-  setTimeout(hide, 3600);
+  el.addEventListener("click", hide); el.addEventListener("touchstart", hide, { passive: true });   // касание — сразу в главное меню
+  setTimeout(hide, 5600);   // заставка держится ~5,5 с
 })();
 </script>
 <div id="bg"></div>
