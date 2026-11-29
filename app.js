@@ -479,8 +479,21 @@ function taskHTML(t) {
     if (t.type === "read") top = `<div class="prompt">Прочитай и выбери перевод</div><div class="bigjp">${w.jp}</div>${ro(w)}`;
     if (t.type === "ruJp") top = `<div class="prompt">Как это по-японски?</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>`;
     if (t.type === "cloze") { const e = EX[w.key]; top = `<div class="prompt">Какое слово пропущено?</div><div class="exjp jp cloze">${e[1].replace(w.jp, `<span class="gap">＿＿</span>`)}</div><div class="exru">${e[3]}</div>`; }
-    if (t.done) top = `${verdict()}<div class="pic small">${pic(w)}</div>${answerBlock()}`;
     const showR = showRo(w);
+    if (t.done && !t.auto) {
+      // разбор ответа: ошибка — крупно красным, верный — крупно зелёным, остальные — мелко и бледно; ждём «Дальше»
+      const wrong = t.picked && t.picked !== w.key ? BY[t.picked] : null;
+      const bigCard = (o, cls, label) => `<div class="ans ${cls}"><div class="anslabel">${label}</div>
+        <div class="ansrow"><span class="ansimg">${thumb(o)}</span><div class="answ"><div class="ansjp">${o.jp}</div><div class="romaji">${o.ro}</div><div class="ansru">${o.ru}</div></div>
+        <button class="speak" data-act="say" data-arg="${o.key}">🔊</button></div></div>`;
+      const rest = t.opts.filter(o => o.key !== w.key && o.key !== t.picked);
+      return `<div class="ex"><div class="stagecard review">${verdict().replace("Правильный ответ:", "Ошибка")}${top.replace(/<div class="prompt">[^<]*<\/div>/, "")}</div>
+        <div class="answers">${wrong ? bigCard(wrong, "bad", "Ты выбрал(а)") : ""}${bigCard(w, "ok", wrong ? "Верно" : "Верно!")}</div>
+        <div class="extras-wrap">${extraHTML(w)}</div>
+        <div class="opts dim">${rest.map(o => `<div class="opt mini">${jpOptSmall(o, t)}</div>`).join("")}</div>
+        ${next}</div>`;
+    }
+    if (t.done) top = `${verdict()}<div class="pic small">${pic(w)}</div>${answerBlock()}`;
     const jpOpt = t.type === "ruJp" || t.type === "listenJp" || t.type === "cloze";
     const opts = t.opts.map(o => jpOpt
       ? `<button class="opt ${cls(o)}" data-act="pick" data-arg="${o.key}"><span class="j">${o.jp}</span>${showR ? `<span class="r">${o.ro}</span>` : ""}</button>`
@@ -521,6 +534,9 @@ function taskHTML(t) {
       <button class="speak" data-act="say" data-arg="${w.key}">🔊</button>${extraHTML(w)}${t.type === "recall" && MIC.url ? `<div class="mic"><button data-act="micPlay">▶︎ Я</button></div>` : ""}</div>
     <div class="bottom"><div class="small muted center" style="margin-bottom:8px">Как вспомнилось?</div>
     <div class="grades g4"><button class="g1" data-act="grade" data-arg="1">Не вспомнил</button><button class="g2" data-act="grade" data-arg="2">С трудом</button><button class="g3" data-act="grade" data-arg="3">Хорошо</button><button class="g4b" data-act="grade" data-arg="4">Легко</button></div></div></div>`;
+}
+function jpOptSmall(o, t) {
+  return ["ruJp", "listenJp", "cloze"].includes(t.type) ? `<span class="j">${o.jp}</span><span class="small">${o.ru}</span>` : `<span class="small">${o.ru}</span><span class="j">${o.jp}</span>`;
 }
 function matchHTML(t) {
   const cell = (w, side) => {

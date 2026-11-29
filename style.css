@@ -254,3 +254,22 @@ html[data-theme=dark] .btn.ghost{background-color:var(--card)}
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sp-sun{animation:none;top:12%;opacity:1}.sp-pine{animation:none}}
 .note.warn{background:var(--red-soft);color:var(--ink)} .note{margin:10px 0}
+/* ===== разбор ответа: ошибка и верный вариант крупно ===== */
+.stagecard.review{flex:0;padding-top:4px;gap:4px}
+.stagecard.review .pic.small{width:84px;height:84px;font-size:48px}
+.stagecard.review .bigjp{font-size:32px}
+.answers{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.ans{border-radius:var(--rad);padding:10px 14px;border:1.5px solid}
+.ans.ok{background:var(--teal-soft);border-color:var(--teal)}
+.ans.bad{background:var(--red-soft);border-color:var(--red)}
+.anslabel{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.ans.ok .anslabel{color:var(--teal)} .ans.bad .anslabel{color:var(--red)}
+.ansrow{display:flex;align-items:center;gap:12px;margin-top:4px}
+.ansimg{font-size:40px;flex:none} .ansimg img.th{width:64px;height:64px;border-radius:6px;display:block}
+.answ{flex:1;min-width:0}
+.ansjp{font-family:var(--jp);font-size:30px;line-height:1.15}
+.ansru{font-size:16px}
+.ans .speak{background:var(--card)}
+.extras-wrap{display:flex;justify-content:center;margin:10px 0 4px}
+.opts.dim{opacity:.45;margin-top:6px}
+.opt.mini{min-height:0;padding:6px 6px;gap:0} .opt.mini .j{font-size:16px} .opt.mini .small{font-size:12px}
