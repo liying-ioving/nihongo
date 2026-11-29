@@ -476,9 +476,9 @@ function taskHTML(t) {
     let top;
     if (t.type === "listen") top = `<div class="prompt">Что это значит?</div>${big()}`;
     if (t.type === "listenJp") top = `<div class="prompt">Как это пишется?</div>${big()}`;
-    if (t.type === "read") top = `<div class="prompt">Прочитай и выбери перевод</div><div class="bigjp">${w.jp}</div>${ro(w)}`;
+    if (t.type === "read") top = `<div class="prompt">Прочитай и выбери перевод</div><div class="bigjp">${w.jp}</div>${ro(w)}<button class="speak" style="margin-top:6px" data-act="say" data-arg="${w.key}" aria-label="Послушать">🔊</button>`;
     if (t.type === "ruJp") top = `<div class="prompt">Как это по-японски?</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>`;
-    if (t.type === "cloze") { const e = EX[w.key]; top = `<div class="prompt">Какое слово пропущено?</div><div class="exjp jp cloze">${e[1].replace(w.jp, `<span class="gap">＿＿</span>`)}</div><div class="exru">${e[3]}</div>`; }
+    if (t.type === "cloze") { const e = EX[w.key]; top = `<div class="prompt">Какое слово пропущено?</div><div class="exjp jp cloze">${e[1].replace(w.jp, `<span class="gap">＿＿</span>`)}</div><div class="exru">${e[3]}</div><button class="speak" style="margin-top:6px" data-act="sayEx" data-arg="${w.key}" aria-label="Послушать предложение">🔊</button>`; }
     const showR = showRo(w);
     if (t.done && !t.auto) {
       // разбор ответа: ошибка — крупно красным, верный — крупно зелёным, остальные — мелко и бледно; ждём «Дальше»
