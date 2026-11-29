@@ -15,11 +15,32 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-scene"><img class="sp-sun" src="splash/sun.webp" alt=""><img class="sp-fuji" src="splash/fuji.webp" alt=""><img class="sp-pine" src="splash/pine.webp" alt=""></div>
+  <div class="sp-title">日本語</div><div class="sp-sub">JapOn</div>
+</div>
+<script>
+// заставка: солнце встаёт из-за Фудзи, ветка шевелится; касание — пропустить; выключается в настройках
+(function () {
+  var el = document.getElementById("splash");
+  var off = false;
+  try { var pid = JSON.parse(localStorage.getItem("jp:current")); var p = pid && JSON.parse(localStorage.getItem("jp:p:" + pid)); off = p && p.settings && p.settings.splash === false; } catch (e) {}
+  if (off) { el.remove(); return; }
+  el.classList.add("on");
+  var hide = function () { if (!el.parentNode) return; el.classList.add("out"); setTimeout(function () { el.remove(); }, 750); };
+  el.addEventListener("click", hide);
+  setTimeout(hide, 3600);
+})();
+</script>
+<div id="bg"></div>
 <div id="app"></div>
+<div id="frame" aria-hidden="true"><i class="c tl"><svg viewBox="0 0 44 44"><path d="M1 1H26V7H7V26H1Z M12 12H22V17H17V22H12Z M26 1V12H32 M1 26H12V32 M7 7"/></svg></i><i class="c tr"><svg viewBox="0 0 44 44"><path d="M1 1H26V7H7V26H1Z M12 12H22V17H17V22H12Z M26 1V12H32 M1 26H12V32 M7 7"/></svg></i><i class="c bl"><svg viewBox="0 0 44 44"><path d="M1 1H26V7H7V26H1Z M12 12H22V17H17V22H12Z M26 1V12H32 M1 26H12V32 M7 7"/></svg></i><i class="c br"><svg viewBox="0 0 44 44"><path d="M1 1H26V7H7V26H1Z M12 12H22V17H17V22H12Z M26 1V12H32 M1 26H12V32 M7 7"/></svg></i><i class="mid"><svg viewBox="0 0 64 16"><path d="M0 4H22V12H28V4H36V12H42V4H64 M28 8H36"/></svg></i></div>
 <script src="words.js"></script>
 <script src="images.js"></script>
 <script src="extras.js"></script>
 <script src="srs.js"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

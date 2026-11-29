@@ -1,8 +1,8 @@
 // Офлайн: всё приложение кэшируется на телефоне. При изменении файлов поднимать VERSION.
-const VERSION = "jp-v11";
+const VERSION = "jp-v14";
 const MEDIA = "jp-media";   // картинки и звук — отдельный кэш, не стирается при обновлении версии
-const FILES = ["./", "index.html", "style.css", "words.js", "images.js", "extras.js", "srs.js", "app.js", "manifest.webmanifest",
-  "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const FILES = ["./", "index.html", "style.css", "words.js", "images.js", "extras.js", "srs.js", "config.js", "app.js", "cloud.js", "manifest.webmanifest",
+  "icons/icon-180.png", "splash/sun.webp", "splash/fuji.webp", "splash/pine.webp", "bg/ink_red.webp", "bg/pink_pagoda.webp", "bg/ink_pine.webp", "bg/bridge.webp", "icons/icon-192.png", "icons/icon-512.png"];
 try { importScripts("images.js"); } catch (e) {}
 const IMAGE_LIST = () => (typeof IMAGES !== "undefined" ? Object.values(IMAGES) : []);
 // докачать все картинки заранее, чтобы без интернета были все; по одной, ошибки не мешают установке
@@ -25,7 +25,9 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  const media = /\.(webp|png|jpg|mp3|m4a)$/i.test(url.pathname);
+  // сначала из памяти — только то, что не меняется под тем же именем (акварели слов с отпечатком, звук);
+  // фоны, заставка, иконки — из сети, без сети — из кэша
+  const media = /\/img\/.+\.webp$|\.(mp3|m4a)$/i.test(url.pathname);
   if (media) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
       const copy = res.clone(); caches.open(MEDIA).then(c => c.put(e.request, copy)); return res;

@@ -24,7 +24,7 @@ const LS = {
 };
 const ALL_TYPES = ["listen", "ruJp", "read", "listenJp", "build", "cloze", "type", "dictation", "recall", "hear"];
 const DEFAULTS = {
-  romaji: "auto", optCount: 6, pictures: true, theme: "light", big: false,
+  romaji: "auto", optCount: 6, pictures: true, theme: "light", big: false, bg: "daily", bgLevel: 0.2, frame: true, splash: true,
   autoplay: true, sfx: true, mic: true, rate: 0.85,
   types: Object.fromEntries(ALL_TYPES.map(t => [t, true])), speedGrade: true, lessonRounds: 3, lessonSize: 6,
   newPerDay: 20, newOrder: "topics", smartLoad: true, starred: {}, hidden: {},
@@ -42,7 +42,7 @@ function loadProfile() {
   P.stats = P.stats || {};
   P.stats.days = P.stats.days || {}; P.stats.types = P.stats.types || {}; P.stats.conf = P.stats.conf || {};
 }
-function save() { if (pid) LS.set("jp:p:" + pid, P); }
+function save() { if (pid) LS.set("jp:p:" + pid, P); if (typeof cloudSchedule === "function") cloudSchedule(); }
 function dayKey(t) { const d = new Date((t || Date.now()) - 4 * 3600e3); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function daily() { const k = dayKey(); if (P.daily.date !== k) P.daily = { date: k, new: 0, rev: 0 }; return P.daily; }
 const S = () => P.settings;
@@ -288,11 +288,22 @@ function makeMatch(words) {
 // ---------- состояние экранов ----------
 let view = "home", V = {};
 function go(v, data) { view = v; V = data || {}; micReset(); stopBlitz(); render(); window.scrollTo(0, 0); }
+// фоновые картины (свои, нарисованы локально в духе референсов); приглушены бумажной дымкой
+const BGS = { ink_red: "Тушь и красный клён", pink_pagoda: "Розовая пагода", ink_pine: "Горы и сосна", bridge: "Мост и сакура" };
+function applyBg() {
+  const el = document.getElementById("bg"); if (!el) return;
+  const keys = Object.keys(BGS), s = S();
+  const name = s.bg === "off" ? null : s.bg === "daily" ? keys[Math.floor((Date.now() - 4 * 3600e3) / 864e5) % keys.length] : s.bg;
+  el.style.backgroundImage = name ? `url(bg/${name}.webp)` : "none";
+  document.documentElement.style.setProperty("--veil", name ? String(1 - s.bgLevel) : "1");
+}
 function applyLook() {
+  applyBg();
   const s = S(), dark = s.theme === "dark" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.body.classList.toggle("big", !!s.big);
   document.body.classList.toggle("nopics", !s.pictures);
+  document.body.classList.toggle("noframe", !s.frame);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#1C1B19" : "#F7F3EA";
 }
 function render() {
@@ -308,19 +319,33 @@ function navHTML() {
 }
 const VIEWS = {};
 
+// ----- где открыто приложение: память у каждого браузера своя -----
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA);
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const IN_APP = /FBAN|FBAV|Instagram|Line\/|Telegram|WhatsApp|VKClient|MicroMessenger|; wv\)/i.test(UA);
+function whereNote() {
+  if (STANDALONE) return "";
+  if (IN_APP) return `<div class="note warn">⚠️ Приложение открыто внутри мессенджера — здесь прогресс может стираться при закрытии. Открой ссылку в ${IS_IOS ? "Safari (меню ⋯ → «Открыть в браузере»)" : "браузере"} и добавь на экран «Домой».</div>`;
+  return `<div class="note">📲 Совет: ${IS_IOS ? "в Safari нажми «Поделиться» → «На экран Домой»" : "в меню браузера выбери «Добавить на главный экран»"} и открывай приложение с иконки. Прогресс хранится отдельно в каждом браузере и на иконке — лучше всегда заходить одним способом.</div>`;
+}
+
 // ----- профили -----
 const AVATARS = ["🦊", "🐼", "🦉", "🐱", "🐰", "🦌", "🐢", "🐧"];
 VIEWS.profiles = () => `
   ${P && me() ? `<div class="top"><button class="iconbtn" data-act="go" data-arg="home">‹</button></div>` : ""}
   <h1 class="center" style="margin-top:${P && me() ? 0 : 40}px">日本語</h1>
   <p class="center muted">Японский в дорогу. Кто будет учиться?</p>
+  ${whereNote()}
+  ${typeof cloudLoginHTML === "function" ? cloudLoginHTML() : ""}
   <div class="list profiles" style="margin-top:22px;${profiles.length ? "" : "display:none"}">
     ${profiles.map(p => `<button class="item" data-act="pickProfile" data-arg="${p.id}"><span class="avatar">${p.av}</span><span class="w"><b>${p.name}</b><div class="t">${profStat(p.id)}</div></span><span class="muted">›</span></button>`).join("")}
   </div>
   <div class="card" style="margin-top:14px">
     <div class="small muted" style="margin-bottom:8px">${profiles.length ? "Добавить ещё одного ученика" : "Создай свой профиль — у каждого своя память и прогресс"}</div>
     <div class="row"><input id="pname" class="search" placeholder="Имя" maxlength="20" style="flex:2"><button class="btn small" data-act="addProfile" style="flex:1">Создать</button></div>
-  </div>`;
+  </div>
+  <label class="btn ghost" style="margin-top:12px">📂 Восстановить прогресс из файла<input type="file" accept=".json,application/json" id="impNew" hidden></label>`;
 function profStat(id) { const d = LS.get("jp:p:" + id, null); if (!d) return "новый профиль"; const n = Object.keys(d.cards).length; return n ? `слов в работе: ${n}` : "ещё не начинал(а)"; }
 
 // ----- главная -----
@@ -352,6 +377,7 @@ VIEWS.home = () => {
       ${!next ? `<div class="center muted">Все слова начаты — молодец!</div>` : ""}
     </div>
   </div>
+  ${!STANDALONE && !V.hideWhere ? whereNote().replace("</div>", ` <button class="rohint" data-act="hideWhere">скрыть</button></div>`) : ""}
   <h2>Темы</h2>
   <div class="topics">${TOPICS.map(t => { const c = topicCounts(t), n = t.items.length;
     return `<button class="topic ${S().hidden[t.id] ? "hid" : ""}" data-act="openTopic" data-arg="${t.id}"><span class="ic">${t.icon}${S().starred[t.id] ? `<span class="star">⭐</span>` : ""}</span><span class="nm">${t.name}</span><span class="cnt">${S().hidden[t.id] ? "скрыта" : `${c[2] + c[3]} из ${n} знаю`}</span>
@@ -729,8 +755,13 @@ VIEWS.settings = () => {
   <h1>Настройки</h1>
   <h2>Профиль</h2>
   <div class="list"><button class="item" data-act="go" data-arg="profiles"><span class="avatar">${me().av}</span><span class="w"><b>${me().name}</b><div class="t">сменить или добавить ученика</div></span><span class="muted">›</span></button></div>
+  ${typeof cloudSettingsHTML === "function" ? cloudSettingsHTML() : ""}
   <h2>Вид</h2>
   <div class="list">${num("theme", "Тема", [["light", "светлая"], ["dark", "тёмная"], ["auto", "как в телефоне"]])}${sw("big", "Крупный шрифт")}
+    ${sw("frame", "Японская рамка по краям")}
+    ${sw("splash", "Заставка при запуске", "солнце встаёт из-за Фудзи")}
+    ${num("bg", "Фон", [["daily", "меняется каждый день"], ...Object.entries(BGS), ["off", "без фона"]])}
+    ${num("bgLevel", "Насыщенность фона", [[0.12, "едва заметно"], [0.2, "мягко"], [0.3, "заметнее"], [0.42, "ярко"]], "текст в карточках читается при любой")}
     ${sw("pictures", "Картинки", "без них сложнее — только слова")}
     ${num("romaji", "Латиница (ромадзи)", [["auto", "авто: пока слово новое"], ["always", "всегда"], ["never", "никогда"]], "в «авто» чтение пропадает, когда слово запомнилось")}</div>
   <h2>Звук</h2>
@@ -774,6 +805,7 @@ const ACT = {
   extra: a => { const [key, kind] = a.split("|"); V.open = V.open && V.open.key === key && V.open.kind === kind ? null : { key, kind }; render(); if (V.open && kind === "ex") ACT.sayEx(key); },
   sayEx: k => say({ key: "_ex", kana: EX[k][1] }),
   revealRo: k => { V.reveal = k; render(); },
+  hideWhere: () => { V.hideWhere = true; render(); },
   openTopic: id => go("topic", { id }),
   star: id => { S().starred[id] = !S().starred[id]; save(); render(); },
   hide: id => { S().hidden[id] = !S().hidden[id]; save(); render(); },
@@ -827,7 +859,7 @@ const ACT = {
   grade: g => { const t = curTask(); t.g = +g; record(t, +g); save(); finishTask(); },
   quit: () => { if (view === "lesson" && V.phase !== "overview" && V.phase !== "done" && !confirm("Выйти из урока? Слова этого урока не сохранятся.")) return; go("home"); },
   micStart: () => micStart(), micStop: () => micStop(), micPlay: () => micPlay(),
-  toggle: k => { S()[k] = !S()[k]; save(); render(); },
+  toggle: k => { S()[k] = !S()[k]; P.settingsAt = Date.now(); save(); render(); },
   toggleType: k => {
     const on = Object.values(S().types).filter(x => x !== false).length;
     if (S().types[k] !== false && on <= 1) { toast("Должно остаться хотя бы одно упражнение"); return; }
@@ -869,7 +901,17 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.dataset.set) { const v = el.value; S()[el.dataset.set] = isNaN(+v) || el.dataset.set === "steps" ? v : +v; save(); toast("Сохранено"); render(); }
+  if (el.dataset.set) { const v = el.value; S()[el.dataset.set] = isNaN(+v) || el.dataset.set === "steps" ? v : +v; P.settingsAt = Date.now(); save(); toast("Сохранено"); render(); }
+  if (el.id === "impNew" && el.files[0]) {
+    el.files[0].text().then(txt => {
+      const d = JSON.parse(txt);
+      if (d.app !== "jp-words" || !d.data || !d.data.cards) throw new Error();
+      const pr = d.profile && d.profile.id ? d.profile : { id: "p" + Date.now().toString(36), name: "Я", av: AVATARS[0] };
+      if (!profiles.find(p => p.id === pr.id)) profiles.push(pr);
+      LS.set("jp:profiles", profiles); LS.set("jp:p:" + pr.id, d.data);
+      pid = pr.id; LS.set("jp:current", pid); loadProfile(); toast(`Прогресс «${pr.name}» восстановлен`); go("home");
+    }).catch(() => toast("Это не файл прогресса"));
+  }
   if (el.id === "imp" && el.files[0]) {
     el.files[0].text().then(txt => {
       const d = JSON.parse(txt);
