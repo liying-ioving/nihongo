@@ -280,3 +280,8 @@ html[data-theme=dark] .btn.ghost{background-color:var(--card)}
 @keyframes ring{0%{transform:scale(1)}40%{transform:scale(.86) rotate(-4deg)}100%{transform:scale(1)}}
 .btn .bell{width:20px;height:20px;display:inline-block;vertical-align:-4px;margin-right:4px}
 html[data-theme=dark] .speak{background:#2E2C28!important}
+/* правки по тестированию */
+.set select{max-width:52%;font-size:14px}
+.set label{min-width:0}
+.nav .in{padding:0 30px}
+.show .huge{white-space:nowrap}

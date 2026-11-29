@@ -1,5 +1,5 @@
 // Офлайн: всё приложение кэшируется на телефоне. При изменении файлов поднимать VERSION.
-const VERSION = "jp-v20";
+const VERSION = "jp-v21";
 const MEDIA = "jp-media";   // картинки и звук — отдельный кэш, не стирается при обновлении версии
 const FILES = ["./", "index.html", "style.css", "words.js", "images.js", "extras.js", "srs.js", "config.js", "app.js", "cloud.js", "manifest.webmanifest",
   "icons/icon-180.png", "splash/sun.webp", "splash/fuji.webp", "splash/pine.webp", "bg/ink_red.webp", "bg/pink_pagoda.webp", "bg/ink_pine.webp", "bg/bridge.webp", "icons/icon-192.png", "icons/icon-512.png"];
@@ -34,7 +34,8 @@ self.addEventListener("fetch", e => {
     })));
     return;
   }
-  e.respondWith(fetch(e.request).then(res => {
+  // сверяемся с сервером каждый раз (без 10-минутного кэша GitHub), без сети — из кэша
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
     const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

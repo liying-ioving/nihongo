@@ -226,7 +226,7 @@ function kanaTiles(kana) {
   }
   return t;
 }
-const plain = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "").replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u");
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "").replace(/ou/g, "o").replace(/([aeiou])\1+/g, "$1");   // ō = o = ou = oo, ā = aa и т. п.
 function buildTiles(w) {
   const t = kanaTiles(w.kana);
   if (!t || t.length < 2 || t.length > 8) return null;
@@ -268,7 +268,7 @@ function pickType(w, mode) {
 function makeTask(type, w, pool, nOpts) {
   const n = (nOpts || S().optCount || 6) - 1;
   const task = { type, w, done: false, g: 0, picked: null };
-  if (type === "listen" || type === "read") task.opts = shuffle([w, ...pickOthers(w, pool, n, c => c.ru)]);
+  if (type === "listen" || type === "read") task.opts = shuffle([w, ...pickOthers(w, pool, n, c => IMG[c.key] || c.em)]);
   if (type === "ruJp" || type === "listenJp" || type === "cloze") task.opts = shuffle([w, ...pickOthers(w, pool, n, c => c.jp)]);
   if (type === "build") {
     const tiles = buildTiles(w), extra = [];
@@ -289,7 +289,18 @@ function makeMatch(words) {
 
 // ---------- состояние экранов ----------
 let view = "home", V = {};
-function go(v, data) { view = v; V = data || {}; micReset(); stopBlitz(); render(); window.scrollTo(0, 0); }
+function go(v, data, fromHistory) {
+  view = v; V = data || {}; micReset(); stopBlitz(); render(); window.scrollTo(0, 0);
+  if (!fromHistory) history[v === "home" ? "replaceState" : "pushState"]({ v }, "");
+}
+// «назад» (смахивание на iPhone, кнопка Android): из упражнения — с вопросом, из остального — на шаг назад или домой
+window.addEventListener("popstate", () => {
+  if (!P) return;
+  const busy = (view === "lesson" && V.phase !== "overview" && V.phase !== "done") || (view === "review" && V.task);
+  if (busy && !confirm(view === "lesson" ? "Выйти из урока? Слова этого урока не сохранятся." : "Закончить занятие? Ответы уже сохранены.")) { history.pushState({ v: view }, ""); return; }
+  if (["show", "trainPick", "login"].includes(view) && V.from) go(V.from, V.fromData, true);
+  else go("home", {}, true);
+});
 // фоновые картины (свои, нарисованы локально в духе референсов); приглушены бумажной дымкой
 const BGS = { ink_red: "Тушь и красный клён", pink_pagoda: "Розовая пагода", ink_pine: "Горы и сосна", bridge: "Мост и сакура" };
 function applyBg() {
@@ -379,7 +390,7 @@ VIEWS.home = () => {
       ${!next ? `<div class="center muted">Все слова начаты — молодец!</div>` : ""}
     </div>
   </div>
-  ${!STANDALONE && !V.hideWhere ? whereNote().replace("</div>", ` <button class="rohint" data-act="hideWhere">скрыть</button></div>`) : ""}
+  ${!STANDALONE && !LS.get("jp:hideWhere", false) ? whereNote().replace("</div>", ` <button class="rohint" data-act="hideWhere">скрыть</button></div>`) : ""}
   <h2>Темы</h2>
   <div class="topics">${TOPICS.map(t => { const c = topicCounts(t), n = t.items.length;
     return `<button class="topic ${S().hidden[t.id] ? "hid" : ""}" data-act="openTopic" data-arg="${t.id}"><span class="ic">${t.icon}${S().starred[t.id] ? `<span class="star">⭐</span>` : ""}</span><span class="nm">${t.name}</span><span class="cnt">${S().hidden[t.id] ? "скрыта" : `${c[2] + c[3]} из ${n} знаю`}</span>
@@ -522,7 +533,7 @@ function taskHTML(t) {
     const q = t.type === "type" ? `<div class="prompt">Напиши по-японски латиницей</div><div class="pic small">${pic(w)}</div><div class="ru">${w.ru}</div>`
       : `<div class="prompt">Диктант: напиши, что слышишь</div>${big()}`;
     return `<div class="ex"><div class="stagecard">${q}
-      <input id="typein" class="search center" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="латиницей, например: mizu" style="margin-top:10px"></div>
+      <input id="typein" class="search center" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="латиницей, например: mizu" style="margin-top:10px"></div>
       <div class="bottom row"><button class="btn ghost" data-act="typeGiveUp">Не помню</button><button class="btn" data-act="typeCheck">Проверить</button></div></div>`;
   }
 
@@ -732,7 +743,7 @@ function paintDict() {
 VIEWS.show = () => { const w = BY[V.key], c = card(w); return `
   <div class="show"><button class="iconbtn" style="position:absolute;top:calc(10px + var(--safe-t));left:10px" data-act="back">✕</button>
     <div class="pic small">${pic(w)}</div>
-    <div class="huge">${w.jp}</div>${w.kana !== w.jp ? `<div class="jp" style="font-size:22px;color:var(--ink2)">${w.kana}</div>` : ""}<div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div>
+    <div class="huge" style="font-size:${Math.min(120, Math.floor(320 / [...w.jp].length))}px">${w.jp}</div>${w.kana !== w.jp ? `<div class="jp" style="font-size:22px;color:var(--ink2)">${w.kana}</div>` : ""}<div class="romaji">${w.ro}</div><div class="ru">${w.ru}</div>
     <button class="speak" style="width:64px;height:64px;font-size:26px" data-act="say" data-arg="${w.key}">${BELL}</button>${extraHTML(w)}
     <div class="small muted">${SRS.STAGES[stage(w)]}${c ? ` · повторений ${c.reps}, забывал(а) ${c.lapses}` : ""}</div></div>`; };
 
@@ -750,7 +761,7 @@ VIEWS.stats = () => {
   <div class="stats"><div class="stat"><b>🔥 ${st}</b><span>дней подряд</span></div><div class="stat"><b>${counts[2] + counts[3]}</b><span>слов знаю</span></div><div class="stat"><b>${total ? Math.round(okAll / total * 100) : 0}%</b><span>точность</span></div></div>
   <h2>Слова</h2>
   <div class="card"><div class="bar big"><i class="s3" style="width:${counts[3] / ALL.length * 100}%"></i><i class="s2" style="width:${counts[2] / ALL.length * 100}%"></i><i class="s1" style="width:${counts[1] / ALL.length * 100}%"></i></div>
-    <div class="legend"><span><i class="dot s1"></i>запоминаю ${counts[1]}</span><span><i class="dot s2"></i>знаю ${counts[2]}</span><span><i class="dot s3"></i>выучено ${counts[3]}</span><span><i class="dot"></i>новые ${counts[0]}</span></div></div>
+    <div class="legend"><span><i class="dot s3"></i>выучено ${counts[3]}</span><span><i class="dot s2"></i>знаю ${counts[2]}</span><span><i class="dot s1"></i>запоминаю ${counts[1]}</span><span><i class="dot"></i>новые ${counts[0]}</span></div></div>
   <h2>Последние 2 недели</h2>
   <div class="card"><div class="chart">${days.map((d, i) => `<div class="col"><div class="barv" style="height:${d.n / maxN * 100}%"><i style="height:${d.n ? d.ok / d.n * 100 : 0}%"></i></div><span>${new Date(n - (13 - i) * 864e5 - 4 * 3600e3).getDate()}</span></div>`).join("")}</div>
     <div class="small muted">высота — сколько ответов, бирюзовое — верные</div></div>
@@ -823,7 +834,7 @@ const ACT = {
   extra: a => { const [key, kind] = a.split("|"); V.open = V.open && V.open.key === key && V.open.kind === kind ? null : { key, kind }; render(); if (V.open && kind === "ex") ACT.sayEx(key); },
   sayEx: k => say({ key: "_ex", kana: EX[k][1] }),
   revealRo: k => { V.reveal = k; render(); },
-  hideWhere: () => { V.hideWhere = true; render(); },
+  hideWhere: () => { LS.set("jp:hideWhere", true); render(); },
   openTopic: id => go("topic", { id }),
   star: id => { S().starred[id] = !S().starred[id]; save(); render(); },
   hide: id => { S().hidden[id] = !S().hidden[id]; save(); render(); },
