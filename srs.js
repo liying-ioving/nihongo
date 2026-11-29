@@ -2,7 +2,7 @@
 const SRS = (() => {
   const W = [0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
   const DECAY = -0.5, FACTOR = 19 / 81, DAY = 86400000, MIN = 60000;
-  const LEARN_STEPS = [1 * MIN, 10 * MIN];      // новое слово: через минуту, через 10 минут, потом дни
+  const DEFAULT_STEPS = [1 * MIN, 10 * MIN];    // новое слово: через минуту, через 10 минут, потом дни
   const RELEARN_STEP = 10 * MIN;                // забытое: через 10 минут
   const clampD = d => Math.min(10, Math.max(1, d));
   const initS = g => W[g - 1];
@@ -21,6 +21,7 @@ const SRS = (() => {
   }
   // g: 1 — не вспомнил, 2 — с трудом, 3 — хорошо, 4 — легко
   function review(card, g, now, opt) {
+    const LEARN_STEPS = opt.steps && opt.steps.length ? opt.steps : DEFAULT_STEPS;   // шаги заучивания — из настроек
     const c = card ? { ...card } : { state: "learning", step: 0, reps: 0, lapses: 0, s: initS(g), d: initD(g), last: now, due: now };
     if (!card) {
       c.step = g === 1 ? 0 : (g === 4 ? LEARN_STEPS.length : 1);
@@ -56,5 +57,11 @@ const SRS = (() => {
     return 3;                                  // выучено
   }
   const STAGES = ["новое", "запоминаю", "знаю", "выучено"];
-  return { review, stage, STAGES, DAY, MIN };
+  // вероятность вспомнить сейчас (0..1); слова на заучивании считаем самыми срочными
+  function recall(card, now) {
+    if (!card) return 1;
+    if (card.state === "learning") return 0;
+    return retr(Math.max(0, (now - card.last) / DAY), card.s);
+  }
+  return { review, stage, recall, STAGES, DAY, MIN };
 })();

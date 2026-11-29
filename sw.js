@@ -1,5 +1,5 @@
 // Офлайн: всё приложение кэшируется на телефоне. При изменении файлов поднимать VERSION.
-const VERSION = "jp-v9";
+const VERSION = "jp-v11";
 const MEDIA = "jp-media";   // картинки и звук — отдельный кэш, не стирается при обновлении версии
 const FILES = ["./", "index.html", "style.css", "words.js", "images.js", "extras.js", "srs.js", "app.js", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
